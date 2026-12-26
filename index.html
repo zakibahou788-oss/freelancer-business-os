@@ -1,103 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Freelancer Business OS</title>
+<style>
+  :root { --p: #4f46e5; --bg: #f8fafc; --c: #fff; --t: #0f172a; --m: #64748b; --b: #e2e8f0; --g: #10b981; --r: #ef4444; }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, sans-serif; }
+  body { background: var(--bg); color: var(--t); padding-bottom: 30px; }
+  header { background: var(--p); color: #fff; padding: 20px 15px; text-align: center; }
+  .wrap { max-width: 900px; margin: 0 auto; padding: 15px; }
+  .tabs { display: flex; gap: 6px; overflow-x: auto; margin-bottom: 15px; }
+  .tab { background: var(--c); border: 1px solid var(--b); padding: 9px 14px; border-radius: 8px; font-weight: 600; cursor: pointer; white-space: nowrap; color: var(--m); }
+  .tab.on { background: var(--p); color: #fff; border-color: var(--p); }
+  .box { display: none; background: var(--c); border: 1px solid var(--b); border-radius: 10px; padding: 16px; margin-bottom: 14px; }
+  .box.on { display: block; }
+  .row { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; margin-bottom: 10px; }
+  label { display: block; font-size: 12px; font-weight: 600; color: var(--m); margin-bottom: 3px; }
+  input, select, textarea { width: 100%; padding: 8px; border: 1px solid var(--b); border-radius: 6px; font-size: 14px; }
+  .btn { background: var(--p); color: #fff; border: none; padding: 9px 14px; border-radius: 6px; font-weight: 600; cursor: pointer; font-size: 13px; }
+  .btn-g { background: var(--g); } .btn-r { background: var(--r); padding: 5px 9px; } .btn-o { background: #fff; color: var(--p); border: 1px solid var(--p); }
+  table { width: 100%; border-collapse: collapse; margin: 10px 0; font-size: 13px; }
+  th, td { text-align: left; padding: 7px; border-bottom: 1px solid var(--b); }
+  .pre { background: #f1f5f9; padding: 14px; border-radius: 6px; white-space: pre-wrap; font-size: 13px; margin-top: 10px; }
+  .tm { font-size: 36px; font-weight: 700; text-align: center; margin: 15px 0; color: var(--p); }
+  @media print { header, .tabs, .np { display: none !important; } .box { border: none; } }
+</style>
+</head>
+<body>
+<header><h2>Freelancer Business OS</h2><p style="font-size:13px;opacity:.9">Invoices • Contracts • Finance • Time Tracker</p></header>
+<div class="wrap">
+  <div class="tabs np">
+    <button class="tab on" onclick="go('p1',this)">1. Invoice</button>
+    <button class="tab" onclick="go('p2',this)">2. Contract</button>
+    <button class="tab" onclick="go('p3',this)">3. Finance</button>
+    <button class="tab" onclick="go('p4',this)">4. Timer</button>
+  </div>
+  <div id="p1" class="box on">
+    <div class="row">
+      <div><label>From</label><input id="iFrom" value="Freelance Studio"></div>
+      <div><label>Client</label><input id="iTo" placeholder="Client Name"></div>
+      <div><label>Invoice #</label><input id="iNum" value="INV-001"></div>
+      <div><label>Tax %</label><input type="number" id="iTax" value="0" oninput="calc()"></div>
+    </div>
+    <table><thead><tr><th>Service</th><th style="width:65px">Hrs</th><th style="width:85px">Rate</th><th style="width:80px">Total</th><th class="np" style="width:40px"></th></tr></thead>
+    <tbody id="iList"><tr><td><input value="Web Development"></td><td><input type="number" value="1" oninput="calc()"></td><td><input type="number" value="500" oninput="calc()"></td><td class="rt">$500.00</td><td class="np"><button class="btn btn-r" onclick="delR(this)">X</button></td></tr></tbody></table>
+    <button class="btn btn-o np" onclick="addR()">+ Add Item</button>
+    <div style="text-align:right;margin-top:10px">Total: <strong id="iTot" style="color:var(--p);font-size:18px">$500.00</strong></div>
+    <div class="np" style="margin-top:12px;display:flex;gap:8px"><button class="btn btn-g" onclick="window.print()">Print PDF</button><button class="btn" onclick="toFin()">Save to Finance</button></div>
+  </div>
+  <div id="p2" class="box">
+    <div class="row np">
+      <div><label>Freelancer</label><input id="cF" value="Freelance Studio" oninput="mkC()"></div>
+      <div><label>Client</label><input id="cC" placeholder="Client Co" oninput="mkC()"></div>
+      <div><label>Scope</label><input id="cS" value="Web Design" oninput="mkC()"></div>
+      <div><label>Fee</label><input id="cP" value="$1,000" oninput="mkC()"></div>
+    </div>
+    <button class="btn btn-g np" onclick="window.print()">Print Contract PDF</button>
+    <div id="cOut" class="pre"></div>
+  </div>
+  <div id="p3" class="box">
+    <div style="margin-bottom:10px;font-weight:700">Net Profit: <span id="net" style="color:var(--g)">$0.00</span></div>
+    <div class="row np">
+      <div><input id="fD" placeholder="Description"></div>
+      <div><select id="fT"><option value="in">Income (+)</option><option value="ex">Expense (-)</option></select></div>
+      <div><input type="number" id="fA" placeholder="Amount"></div>
+    </div>
+    <button class="btn np" onclick="addF()">+ Add Record</button>
+    <table><thead><tr><th>Desc</th><th>Type</th><th>Amount</th><th class="np"></th></tr></thead><tbody id="fList"></tbody></table>
+  </div>
+  <div id="p4" class="box" style="text-align:center">
+    <div class="row"><div><label>Task</label><input id="tN" value="Client Work"></div><div><label>Hourly Rate ($)</label><input type="number" id="tR" value="50"></div></div>
+    <div class="tm" id="tD">00:00:00</div>
+    <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap">
+      <button class="btn btn-g" onclick="tStart()">Start</button>
+      <button class="btn btn-o" onclick="tStop()">Pause</button>
+      <button class="btn btn-r" onclick="tReset()">Reset</button>
+      <button class="btn" onclick="tSend()">Send to Invoice</button>
+    </div>
+  </div>
+</div>
 <script>
-document.getElementById('invDate').valueAsDate = new Date();
-document.getElementById('cDeadline').valueAsDate = new Date(Date.now() + 14*86400000);
-function switchTab(id, btn) {
-  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
-  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-  document.getElementById(id).classList.add('active');
-  btn.classList.add('active');
-}
-function addInvRow() {
-  const tr = document.createElement('tr');
-  tr.innerHTML = '<td><input type="text" placeholder="Service"></td><td><input type="number" value="1" min="1" oninput="calcInvoice()"></td><td><input type="number" value="100" min="0" oninput="calcInvoice()"></td><td class="row-total">$100.00</td><td class="no-print"><button class="btn btn-danger" onclick="removeRow(this)">X</button></td>';
-  document.getElementById('invItems').appendChild(tr);
-  calcInvoice();
-}
-function removeRow(btn) { btn.closest('tr').remove(); calcInvoice(); }
-function calcInvoice() {
-  const curr = document.getElementById('invCurr').value;
-  const taxRate = parseFloat(document.getElementById('invTax').value) || 0;
-  let sub = 0;
-  document.querySelectorAll('#invItems tr').forEach(tr => {
-    const inputs = tr.querySelectorAll('input');
-    const total = (parseFloat(inputs[1].value) || 0) * (parseFloat(inputs[2].value) || 0);
-    tr.querySelector('.row-total').textContent = curr + total.toFixed(2);
-    sub += total;
-  });
-  const tax = sub * (taxRate / 100);
-  document.getElementById('invSub').textContent = curr + sub.toFixed(2);
-  document.getElementById('invTaxAmt').textContent = curr + tax.toFixed(2);
-  document.getElementById('invGrand').textContent = curr + (sub + tax).toFixed(2);
-  return sub + tax;
-}
-function logInvoiceToFinance() {
-  const amt = calcInvoice();
-  const client = document.getElementById('invTo').value || 'Client';
-  transactions.unshift({ date: new Date().toLocaleDateString(), desc: 'Invoice ' + document.getElementById('invNum').value + ' (' + client + ')', type: 'income', amt });
-  saveTx();
-  alert('Invoice recorded in Income Tracker!');
-}
-function updateContract() {
-  const f = document.getElementById('cFreelancer').value || '[Freelancer]';
-  const c = document.getElementById('cClient').value || '[Client]';
-  const s = document.getElementById('cScope').value || '[Project Scope]';
-  const fee = document.getElementById('cFee').value || '$0';
-  const dep = document.getElementById('cDeposit').value || '50';
-  const dl = document.getElementById('cDeadline').value || '[Date]';
-  const rev = document.getElementById('cRevisions').value || '2';
-  document.getElementById('contractOutput').textContent = `FREELANCE SERVICE AGREEMENT\n\nThis Agreement is entered into on ${new Date().toLocaleDateString()} between:\nProvider: ${f} ("Freelancer")\nClient: ${c} ("Client")\n\n1. SCOPE OF WORK\nFreelancer agrees to deliver the following services: ${s}.\n\n2. COMPENSATION & PAYMENT SCHEDULE\nTotal Project Fee: ${fee}.\nClient agrees to pay an upfront non-refundable deposit of ${dep}% prior to project commencement, with the remaining balance due upon final delivery.\n\n3. TIMELINE & REVISIONS\nEstimated Delivery Date: ${dl}.\nThis agreement includes up to ${rev} rounds of revisions. Additional revisions will be billed at Freelancer's standard hourly rate.\n\n4. INTELLECTUAL PROPERTY\nUpon full payment, all rights and ownership of the final deliverables transfer to Client.\n\nSigned: ______________________ (${f})\nSigned: ______________________ (${c})`;
-}
-function copyContract() { navigator.clipboard.writeText(document.getElementById('contractOutput').textContent); alert('Contract copied!'); }
-updateContract();
-let transactions = JSON.parse(localStorage.getItem('fbos_tx') || '[]');
-function addTx() {
-  const desc = document.getElementById('txDesc').value;
-  const type = document.getElementById('txType').value;
-  const amt = parseFloat(document.getElementById('txAmt').value);
-  if (!desc || !amt) return;
-  transactions.unshift({ date: new Date().toLocaleDateString(), desc, type, amt });
-  document.getElementById('txDesc').value = '';
-  document.getElementById('txAmt').value = '';
-  saveTx();
-}
-function delTx(i) { transactions.splice(i, 1); saveTx(); }
-function saveTx() { localStorage.setItem('fbos_tx', JSON.stringify(transactions)); renderTx(); }
-function renderTx() {
-  let inc = 0, exp = 0;
-  const list = document.getElementById('txList');
-  list.innerHTML = '';
-  transactions.forEach((t, i) => {
-    if (t.type === 'income') inc += t.amt; else exp += t.amt;
-    list.innerHTML += `<tr><td>${t.date}</td><td>${t.desc}</td><td>${t.type.toUpperCase()}</td><td>$${t.amt.toFixed(2)}</td><td class="no-print"><button class="btn btn-danger" onclick="delTx(${i})">X</button></td></tr>`;
-  });
-  document.getElementById('statInc').textContent = '$' + inc.toFixed(2);
-  document.getElementById('statExp').textContent = '$' + exp.toFixed(2);
-  document.getElementById('statNet').textContent = '$' + (inc - exp).toFixed(2);
-}
-renderTx();
-let seconds = 0, timerInt = null;
-function startTimer() {
-  if (timerInt) return;
-  timerInt = setInterval(() => {
-    seconds++;
-    const h = String(Math.floor(seconds / 3600)).padStart(2, '0');
-    const m = String(Math.floor((seconds % 3600) / 60)).padStart(2, '0');
-    const s = String(seconds % 60).padStart(2, '0');
-    document.getElementById('tmDisplay').textContent = `${h}:${m}:${s}`;
-  }, 1000);
-}
-function stopTimer() { clearInterval(timerInt); timerInt = null; }
-function resetTimer() { stopTimer(); seconds = 0; document.getElementById('tmDisplay').textContent = '00:00:00'; }
-function sendTimeToInvoice() {
-  const hrs = Math.max(0.25, +(seconds / 3600).toFixed(2));
-  const rate = parseFloat(document.getElementById('tmRate').value) || 50;
-  const task = document.getElementById('tmTask').value || 'Tracked Work';
-  const tr = document.createElement('tr');
-  tr.innerHTML = `<td><input type="text" value="${task}"></td><td><input type="number" value="${hrs}" step="0.01" oninput="calcInvoice()"></td><td><input type="number" value="${rate}" oninput="calcInvoice()"></td><td class="row-total">$0.00</td><td class="no-print"><button class="btn btn-danger" onclick="removeRow(this)">X</button></td>`;
-  document.getElementById('invItems').appendChild(tr);
-  calcInvoice();
-  switchTab('invoice', document.querySelectorAll('.tab-btn')[0]);
-}
+function go(id,b){document.querySelectorAll('.box').forEach(x=>x.classList.remove('on'));document.querySelectorAll('.tab').forEach(x=>x.classList.remove('on'));document.getElementById(id).classList.add('on');b.classList.add('on');}
+function addR(){const tr=document.createElement('tr');tr.innerHTML='<td><input placeholder="Item"></td><td><input type="number" value="1" oninput="calc()"></td><td><input type="number" value="100" oninput="calc()"></td><td class="rt">$100.00</td><td class="np"><button class="btn btn-r" onclick="delR(this)">X</button></td>';document.getElementById('iList').appendChild(tr);calc();}
+function delR(b){b.closest('tr').remove();calc();}
+function calc(){let s=0;document.querySelectorAll('#iList tr').forEach(r=>{const i=r.querySelectorAll('input');const v=(+i[1].value||0)*(+i[2].value||0);r.querySelector('.rt').textContent='$'+v.toFixed(2);s+=v;});const t=s*(1+(+document.getElementById('iTax').value||0)/100);document.getElementById('iTot').textContent='$'+t.toFixed(2);return t;}
+let txs=JSON.parse(localStorage.getItem('txs')||'[]');
+function toFin(){txs.unshift({d:document.getElementById('iNum').value,t:'in',a:calc()});svF();alert('Saved!');}
+function addF(){const d=document.getElementById('fD').value,t=document.getElementById('fT').value,a=+document.getElementById('fA').value;if(d&&a){txs.unshift({d,t,a});svF();}}
+function delF(i){txs.splice(i,1);svF();}
+function svF(){localStorage.setItem('txs',JSON.stringify(txs));rnF();}
+function rnF(){let n=0,h='';txs.forEach((x,i)=>{n+=x.t=='in'?x.a:-x.a;h+=`<tr><td>${x.d}</td><td>${x.t=='in'?'+':'-'}</td><td>$${x.a.toFixed(2)}</td><td class="np"><button class="btn btn-r" onclick="delF(${i})">X</button></td></tr>`;});document.getElementById('fList').innerHTML=h;document.getElementById('net').textContent='$'+n.toFixed(2);}rnF();
+function mkC(){document.getElementById('cOut').textContent=`SERVICE AGREEMENT\n\nProvider: ${document.getElementById('cF').value}\nClient: ${document.getElementById('cC').value||'[Client]'}\nScope: ${document.getElementById('cS').value}\nTotal Fee: ${document.getElementById('cP').value}\n\n1. 50% deposit required to start.\n2. Ownership transfers upon full payment.\n\nSigned: ___________________`;}mkC();
+let sec=0,iv=null;
+function tStart(){if(!iv)iv=setInterval(()=>{sec++;document.getElementById('tD').textContent=new Date(sec*1000).toISOString().substr(11,8);},1000);}
+function tStop(){clearInterval(iv);iv=null;}
+function tReset(){tStop();sec=0;document.getElementById('tD').textContent='00:00:00';}
+function tSend(){const tr=document.createElement('tr');tr.innerHTML=`<td><input value="${document.getElementById('tN').value}"></td><td><input type="number" value="${Math.max(0.25,+(sec/3600).toFixed(2))}" oninput="calc()"></td><td><input type="number" value="${document.getElementById('tR').value}" oninput="calc()"></td><td class="rt">$0.00</td><td class="np"><button class="btn btn-r" onclick="delR(this)">X</button></td>`;document.getElementById('iList').appendChild(tr);calc();go('p1',document.querySelector('.tab'));}
 </script>
 </body>
 </html>
