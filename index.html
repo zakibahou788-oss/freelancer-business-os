@@ -1,127 +1,103 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Freelancer Business OS — All-in-One Workspace</title>
-<style>
-  :root { --primary: #4f46e5; --primary-dark: #3730a3; --bg: #f8fafc; --card: #ffffff; --text: #0f172a; --muted: #64748b; --border: #e2e8f0; --success: #10b981; --danger: #ef4444; }
-  * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-  body { background: var(--bg); color: var(--text); line-height: 1.5; padding-bottom: 40px; }
-  header { background: linear-gradient(135deg, var(--primary), var(--primary-dark)); color: #fff; padding: 24px 16px; text-align: center; }
-  header h1 { font-size: 1.5rem; margin-bottom: 4px; }
-  header p { font-size: 0.9rem; opacity: 0.9; }
-  .container { max-width: 960px; margin: 0 auto; padding: 16px; }
-  .tabs { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 16px; border-bottom: 2px solid var(--border); }
-  .tab-btn { background: var(--card); border: 1px solid var(--border); padding: 10px 16px; border-radius: 8px; font-weight: 600; cursor: pointer; white-space: nowrap; color: var(--muted); transition: 0.2s; }
-  .tab-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
-  .panel { display: none; }
-  .panel.active { display: block; }
-  .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 20px; margin-bottom: 16px; box-shadow: 0 1px 3px rgba(0,0,0,0.04); }
-  h2 { font-size: 1.15rem; margin-bottom: 14px; color: var(--text); }
-  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-bottom: 12px; }
-  label { display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 4px; color: var(--muted); }
-  input, select, textarea { width: 100%; padding: 10px; border: 1px solid var(--border); border-radius: 8px; font-size: 0.95rem; background: #fff; }
-  textarea { resize: vertical; min-height: 80px; }
-  .btn { background: var(--primary); color: #fff; border: none; padding: 11px 18px; border-radius: 8px; font-weight: 600; cursor: pointer; font-size: 0.95rem; display: inline-flex; align-items: center; gap: 6px; }
-  .btn:hover { background: var(--primary-dark); }
-  .btn-success { background: var(--success); }
-  .btn-danger { background: var(--danger); padding: 6px 10px; font-size: 0.8rem; }
-  .btn-outline { background: transparent; border: 1px solid var(--primary); color: var(--primary); }
-  table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 0.9rem; }
-  th, td { text-align: left; padding: 10px; border-bottom: 1px solid var(--border); }
-  th { background: #f1f5f9; font-weight: 600; }
-  .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-bottom: 16px; }
-  .stat-box { background: var(--card); border: 1px solid var(--border); padding: 16px; border-radius: 10px; }
-  .stat-box span { font-size: 0.85rem; color: var(--muted); }
-  .stat-box strong { display: block; font-size: 1.4rem; margin-top: 4px; color: var(--primary); }
-  .timer-display { font-size: 2.5rem; font-weight: 700; text-align: center; font-variant-numeric: tabular-nums; margin: 16px 0; color: var(--primary); }
-  .timer-controls { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; }
-  .preview-box { background: #f8fafc; border: 1px dashed #cbd5e1; padding: 20px; border-radius: 8px; margin-top: 12px; white-space: pre-wrap; font-size: 0.9rem; }
-  @media print { header, .tabs, .no-print { display: none !important; } body { background: #fff; padding: 0; } .card { border: none; box-shadow: none; padding: 0; } }
-</style>
-</head>
-<body>
-<header>
-  <h1>Freelancer Business OS</h1>
-  <p>Invoices, Contracts, Time Tracker & Financial Dashboard — 100% Private Local Storage</p>
-</header>
-<div class="container">
-  <div class="tabs no-print">
-    <button class="tab-btn active" onclick="switchTab('invoice', this)">1. Invoice Builder</button>
-    <button class="tab-btn" onclick="switchTab('contract', this)">2. Contract Generator</button>
-    <button class="tab-btn" onclick="switchTab('finance', this)">3. Income & Expenses</button>
-    <button class="tab-btn" onclick="switchTab('timer', this)">4. Time Tracker</button>
-  </div>
-  <div id="invoice" class="panel active">
-    <div class="card">
-      <div class="grid">
-        <div><label>Your Business / Name</label><input type="text" id="invFrom" value="Freelance Studio"></div>
-        <div><label>Client Name / Company</label><input type="text" id="invTo" placeholder="Acme Corp"></div>
-        <div><label>Invoice # & Currency</label><div style="display:flex; gap:6px;"><input type="text" id="invNum" value="INV-001"><select id="invCurr" onchange="calcInvoice()" style="width:95px;"><option value="$">USD ($)</option><option value="€">EUR (€)</option><option value="£">GBP (£)</option></select></div></div>
-        <div><label>Tax Rate (%) & Date</label><div style="display:flex; gap:6px;"><input type="number" id="invTax" value="0" min="0" max="100" oninput="calcInvoice()"><input type="date" id="invDate"></div></div>
-      </div>
-      <table>
-        <thead><tr><th>Service Description</th><th style="width:80px;">Qty/Hrs</th><th style="width:110px;">Rate</th><th style="width:100px;">Total</th><th class="no-print" style="width:50px;"></th></tr></thead>
-        <tbody id="invItems"><tr><td><input type="text" value="Web Design & Development"></td><td><input type="number" value="1" min="1" oninput="calcInvoice()"></td><td><input type="number" value="500" min="0" oninput="calcInvoice()"></td><td class="row-total">$500.00</td><td class="no-print"><button class="btn btn-danger" onclick="removeRow(this)">X</button></td></tr></tbody>
-      </table>
-      <div class="no-print" style="margin-bottom:14px;"><button class="btn btn-outline" onclick="addInvRow()">+ Add Line Item</button></div>
-      <div style="text-align:right; font-size:1rem;">
-        <p>Subtotal: <strong id="invSub">$500.00</strong></p>
-        <p>Tax: <strong id="invTaxAmt">$0.00</strong></p>
-        <p style="font-size:1.25rem; color:var(--primary); margin-top:4px;">Total Due: <strong id="invGrand">$500.00</strong></p>
-      </div>
-      <div style="margin-top:14px;"><label>Payment Notes / Bank / PayPal Details</label><textarea id="invNotes">Thank you for your business! Please send payment within 14 days.</textarea></div>
-      <div class="no-print" style="margin-top:16px; display:flex; gap:10px; flex-wrap:wrap;">
-        <button class="btn btn-success" onclick="window.print()">Export / Print PDF</button>
-        <button class="btn" onclick="logInvoiceToFinance()">+ Record in Income Tracker</button>
-      </div>
-    </div>
-  </div>
-  <div id="contract" class="panel">
-    <div class="card no-print">
-      <h2>Instant Freelance Service Agreement</h2>
-      <div class="grid">
-        <div><label>Freelancer Name</label><input type="text" id="cFreelancer" value="Freelance Studio" oninput="updateContract()"></div>
-        <div><label>Client Name</label><input type="text" id="cClient" placeholder="Client Company" oninput="updateContract()"></div>
-        <div><label>Project Scope</label><input type="text" id="cScope" placeholder="Website Redesign & SEO" oninput="updateContract()"></div>
-        <div><label>Total Fee & Deposit (%)</label><div style="display:flex; gap:6px;"><input type="text" id="cFee" value="$1,200" oninput="updateContract()"><input type="number" id="cDeposit" value="50" oninput="updateContract()"></div></div>
-        <div><label>Delivery Deadline</label><input type="date" id="cDeadline" oninput="updateContract()"></div>
-        <div><label>Included Revisions</label><input type="number" id="cRevisions" value="2" oninput="updateContract()"></div>
-      </div>
-      <div style="display:flex; gap:10px; flex-wrap:wrap;">
-        <button class="btn btn-success" onclick="window.print()">Print / Save Contract PDF</button>
-        <button class="btn btn-outline" onclick="copyContract()">Copy Text</button>
-      </div>
-    </div>
-    <div class="card"><div id="contractOutput" class="preview-box"></div></div>
-  </div>
-  <div id="finance" class="panel">
-    <div class="stats-grid">
-      <div class="stat-box"><span>Total Income</span><strong id="statInc" style="color:var(--success);">$0.00</strong></div>
-      <div class="stat-box"><span>Total Expenses</span><strong id="statExp" style="color:var(--danger);">$0.00</strong></div>
-      <div class="stat-box"><span>Net Profit</span><strong id="statNet">$0.00</strong></div>
-    </div>
-    <div class="card no-print">
-      <h2>Add Transaction (Saved Locally)</h2>
-      <div class="grid">
-        <div><label>Description</label><input type="text" id="txDesc" placeholder="Client Project / Software"></div>
-        <div><label>Type</label><select id="txType"><option value="income">Income (+)</option><option value="expense">Expense (-)</option></select></div>
-        <div><label>Amount ($)</label><input type="number" id="txAmt" placeholder="250"></div>
-      </div>
-      <button class="btn" onclick="addTx()">Add Entry</button>
-    </div>
-    <div class="card">
-      <table><thead><tr><th>Date</th><th>Description</th><th>Type</th><th>Amount</th><th class="no-print"></th></tr></thead><tbody id="txList"></tbody></table>
-    </div>
-  </div>
-  <div id="timer" class="panel">
-    <div class="card">
-      <h2>Billable Hours Stopwatch</h2>
-      <div class="grid">
-        <div><label>Task Name</label><input type="text" id="tmTask" placeholder="UI Design"></div>
-        <div><label>Hourly Rate ($)</label><input type="number" id="tmRate" value="50"></div>
-      </div>
-      <div class="timer-display" id="tmDisplay">00:00:00</div>
-      <div class="timer-controls">
-        <button class="btn btn-success" onclick="startTimer()">Start</button>
+<script>
+document.getElementById('invDate').valueAsDate = new Date();
+document.getElementById('cDeadline').valueAsDate = new Date(Date.now() + 14*86400000);
+function switchTab(id, btn) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  btn.classList.add('active');
+}
+function addInvRow() {
+  const tr = document.createElement('tr');
+  tr.innerHTML = '<td><input type="text" placeholder="Service"></td><td><input type="number" value="1" min="1" oninput="calcInvoice()"></td><td><input type="number" value="100" min="0" oninput="calcInvoice()"></td><td class="row-total">$100.00</td><td class="no-print"><button class="btn btn-danger" onclick="removeRow(this)">X</button></td>';
+  document.getElementById('invItems').appendChild(tr);
+  calcInvoice();
+}
+function removeRow(btn) { btn.closest('tr').remove(); calcInvoice(); }
+function calcInvoice() {
+  const curr = document.getElementById('invCurr').value;
+  const taxRate = parseFloat(document.getElementById('invTax').value) || 0;
+  let sub = 0;
+  document.querySelectorAll('#invItems tr').forEach(tr => {
+    const inputs = tr.querySelectorAll('input');
+    const total = (parseFloat(inputs[1].value) || 0) * (parseFloat(inputs[2].value) || 0);
+    tr.querySelector('.row-total').textContent = curr + total.toFixed(2);
+    sub += total;
+  });
+  const tax = sub * (taxRate / 100);
+  document.getElementById('invSub').textContent = curr + sub.toFixed(2);
+  document.getElementById('invTaxAmt').textContent = curr + tax.toFixed(2);
+  document.getElementById('invGrand').textContent = curr + (sub + tax).toFixed(2);
+  return sub + tax;
+}
+function logInvoiceToFinance() {
+  const amt = calcInvoice();
+  const client = document.getElementById('invTo').value || 'Client';
+  transactions.unshift({ date: new Date().toLocaleDateString(), desc: 'Invoice ' + document.getElementById('invNum').value + ' (' + client + ')', type: 'income', amt });
+  saveTx();
+  alert('Invoice recorded in Income Tracker!');
+}
+function updateContract() {
+  const f = document.getElementById('cFreelancer').value || '[Freelancer]';
+  const c = document.getElementById('cClient').value || '[Client]';
+  const s = document.getElementById('cScope').value || '[Project Scope]';
+  const fee = document.getElementById('cFee').value || '$0';
+  const dep = document.getElementById('cDeposit').value || '50';
+  const dl = document.getElementById('cDeadline').value || '[Date]';
+  const rev = document.getElementById('cRevisions').value || '2';
+  document.getElementById('contractOutput').textContent = `FREELANCE SERVICE AGREEMENT\n\nThis Agreement is entered into on ${new Date().toLocaleDateString()} between:\nProvider: ${f} ("Freelancer")\nClient: ${c} ("Client")\n\n1. SCOPE OF WORK\nFreelancer agrees to deliver the following services: ${s}.\n\n2. COMPENSATION & PAYMENT SCHEDULE\nTotal Project Fee: ${fee}.\nClient agrees to pay an upfront non-refundable deposit of ${dep}% prior to project commencement, with the remaining balance due upon final delivery.\n\n3. TIMELINE & REVISIONS\nEstimated Delivery Date: ${dl}.\nThis agreement includes up to ${rev} rounds of revisions. Additional revisions will be billed at Freelancer's standard hourly rate.\n\n4. INTELLECTUAL PROPERTY\nUpon full payment, all rights and ownership of the final deliverables transfer to Client.\n\nSigned: ______________________ (${f})\nSigned: ______________________ (${c})`;
+}
+function copyContract() { navigator.clipboard.writeText(document.getElementById('contractOutput').textContent); alert('Contract copied!'); }
+updateContract();
+let transactions = JSON.parse(localStorage.getItem('fbos_tx') || '[]');
+function addTx() {
+  const desc = document.getElementById('txDesc').value;
+  const type = document.getElementById('txType').value;
+  const amt = parseFloat(document.getElementById('txAmt').value);
+  if (!desc || !amt) return;
+  transactions.unshift({ date: new Date().toLocaleDateString(), desc, type, amt });
+  document.getElementById('txDesc').value = '';
+  document.getElementById('txAmt').value = '';
+  saveTx();
+}
+function delTx(i) { transactions.splice(i, 1); saveTx(); }
+function saveTx() { localStorage.setItem('fbos_tx', JSON.stringify(transactions)); renderTx(); }
+function renderTx() {
+  let inc = 0, exp = 0;
+  const list = document.getElementById('txList');
+  list.innerHTML = '';
+  transactions.forEach((t, i) => {
+    if (t.type === 'income') inc += t.amt; else exp += t.amt;
+    list.innerHTML += `<tr><td>${t.date}</td><td>${t.desc}</td><td>${t.type.toUpperCase()}</td><td>$${t.amt.toFixed(2)}</td><td class="no-print"><button class="btn btn-danger" onclick="delTx(${i})">X</button></td></tr>`;
+  });
+  document.getElementById('statInc').textContent = '$' + inc.toFixed(2);
+  document.getElementById('statExp').textContent = '$' + exp.toFixed(2);
+  document.getElementById('statNet').textContent = '$' + (inc - exp).toFixed(2);
+}
+renderTx();
+let seconds = 0, timerInt = null;
+function startTimer() {
+  if (timerInt) return;
+  timerInt = setInterval(() => {
+    seconds++;
+    const h = String(Math.floor(seconds / 3600)).padStart(2, '0');
+    const m = String(Math.floor((seconds % 3600) / 60)).padStart(2, '0');
+    const s = String(seconds % 60).padStart(2, '0');
+    document.getElementById('tmDisplay').textContent = `${h}:${m}:${s}`;
+  }, 1000);
+}
+function stopTimer() { clearInterval(timerInt); timerInt = null; }
+function resetTimer() { stopTimer(); seconds = 0; document.getElementById('tmDisplay').textContent = '00:00:00'; }
+function sendTimeToInvoice() {
+  const hrs = Math.max(0.25, +(seconds / 3600).toFixed(2));
+  const rate = parseFloat(document.getElementById('tmRate').value) || 50;
+  const task = document.getElementById('tmTask').value || 'Tracked Work';
+  const tr = document.createElement('tr');
+  tr.innerHTML = `<td><input type="text" value="${task}"></td><td><input type="number" value="${hrs}" step="0.01" oninput="calcInvoice()"></td><td><input type="number" value="${rate}" oninput="calcInvoice()"></td><td class="row-total">$0.00</td><td class="no-print"><button class="btn btn-danger" onclick="removeRow(this)">X</button></td>`;
+  document.getElementById('invItems').appendChild(tr);
+  calcInvoice();
+  switchTab('invoice', document.querySelectorAll('.tab-btn')[0]);
+}
+</script>
+</body>
+</html>
